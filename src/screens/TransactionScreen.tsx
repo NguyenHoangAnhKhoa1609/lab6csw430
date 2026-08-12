@@ -51,50 +51,51 @@ export const TransactionScreen: React.FC = () => {
     const date = new Date(dateString);
     const day = String(date.getDate()).padStart(2, '0');
     const month = String(date.getMonth() + 1).padStart(2, '0');
-    const year = date.getFullYear();
+    const year = String(date.getFullYear()).slice(-2);
     const hours = String(date.getHours()).padStart(2, '0');
     const minutes = String(date.getMinutes()).padStart(2, '0');
     return `${day}/${month}/${year} ${hours}:${minutes}`;
   };
 
+  const formatPrice = (amount: number = 0) => {
+    return amount.toLocaleString('de-DE') + ' đ';
+  };
+
   const renderTransactionItem = ({ item }: { item: Transaction }) => {
-    const customerName = item.customer ? item.customer.name : 'Khách hàng';
+    const customerName = item.customer ? item.customer.name : '';
     const isCancelled = item.status === 'cancelled';
+    const code = item.id || (item._id ? item._id.substring(0, 10) : '');
 
     return (
       <TouchableOpacity
         style={styles.card}
         onPress={() => navigation.navigate('TransactionDetail', { id: item._id })}
+        activeOpacity={0.7}
       >
+        {/* Top Header Row */}
         <View style={styles.cardHeader}>
-          <Text style={styles.transactionId}>
-            {item.id || item._id.substring(0, 10)} - {formatDate(item.createdAt)}
+          <Text style={styles.transactionId} numberOfLines={1}>
+            {code} - {formatDate(item.createdAt)}
+            {isCancelled && <Text style={styles.cancelledText}> - Cancelled</Text>}
           </Text>
-          <View style={[styles.statusBadge, isCancelled ? styles.cancelledBadge : styles.activeBadge]}>
-            <Text style={[styles.statusText, isCancelled ? styles.cancelledText : styles.activeText]}>
-              {isCancelled ? 'Đã hủy' : 'Hoàn thành'}
-            </Text>
-          </View>
+          <Text style={styles.totalPrice}>{formatPrice(item.price || 0)}</Text>
         </View>
 
-        <Text style={styles.customerText}>Khách hàng: {customerName}</Text>
-
+        {/* Services List */}
         {item.services && item.services.length > 0 && (
           <View style={styles.servicesContainer}>
             {item.services.map((srv, index) => (
-              <Text key={srv._id || index} style={styles.serviceItem}>
-                - {srv.name} {srv.quantity > 1 ? `(x${srv.quantity})` : ''}
+              <Text key={srv._id || index} style={styles.serviceItem} numberOfLines={1}>
+                - {srv.name}
               </Text>
             ))}
           </View>
         )}
 
-        <View style={styles.priceRow}>
-          <Text style={styles.priceLabel}>Tổng tiền:</Text>
-          <Text style={styles.priceValue}>
-            {(item.price || 0).toLocaleString('vi-VN')} ₫
-          </Text>
-        </View>
+        {/* Customer Footer */}
+        <Text style={styles.customerText}>
+          Customer: <Text style={styles.customerName}>{customerName}</Text>
+        </Text>
       </TouchableOpacity>
     );
   };
@@ -163,72 +164,47 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.1,
     shadowRadius: 2,
+    borderWidth: 1,
+    borderColor: '#eee',
   },
   cardHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     marginBottom: 8,
   },
   transactionId: {
     fontSize: 13,
     fontWeight: 'bold',
     color: '#333',
-  },
-  statusBadge: {
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 12,
-  },
-  activeBadge: {
-    backgroundColor: '#e8f5e9',
-  },
-  cancelledBadge: {
-    backgroundColor: '#ffebee',
-  },
-  statusText: {
-    fontSize: 11,
-    fontWeight: 'bold',
-  },
-  activeText: {
-    color: '#4caf50',
+    flex: 1,
+    marginRight: 8,
   },
   cancelledText: {
-    color: '#e53935',
+    color: '#ef5350',
+    fontWeight: 'bold',
   },
-  customerText: {
+  totalPrice: {
     fontSize: 14,
-    color: '#555',
-    marginBottom: 6,
-    fontWeight: '500',
+    color: '#ef5350',
+    fontWeight: 'bold',
   },
   servicesContainer: {
     marginVertical: 4,
-    paddingLeft: 4,
   },
   serviceItem: {
     fontSize: 13,
     color: '#666',
-    marginVertical: 1,
+    marginVertical: 2,
   },
-  priceRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginTop: 10,
-    borderTopWidth: 1,
-    borderTopColor: '#f0f0f0',
-    paddingTop: 8,
+  customerText: {
+    fontSize: 13,
+    color: '#888',
+    marginTop: 8,
   },
-  priceLabel: {
-    fontSize: 14,
-    color: '#666',
-    fontWeight: 'bold',
-  },
-  priceValue: {
-    fontSize: 16,
-    color: '#ef5350',
-    fontWeight: 'bold',
+  customerName: {
+    color: '#555',
+    fontWeight: '500',
   },
   emptyContainer: {
     alignItems: 'center',
@@ -240,3 +216,4 @@ const styles = StyleSheet.create({
     fontSize: 15,
   },
 });
+

@@ -1,10 +1,9 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useState, useCallback } from 'react';
 import {
   View,
   Text,
   StyleSheet,
   FlatList,
-  TouchableOpacity,
   ActivityIndicator,
   RefreshControl,
 } from 'react-native';
@@ -46,31 +45,34 @@ export const CustomerScreen: React.FC = () => {
     fetchCustomers();
   };
 
+  const formatPrice = (amount: number = 0) => {
+    return amount.toLocaleString('de-DE') + ' đ';
+  };
+
   const renderCustomerItem = ({ item }: { item: Customer }) => {
+    const isMember = item.loyalty && item.loyalty.toLowerCase() === 'member';
+    const loyaltyText = isMember ? 'Member' : 'Guest';
+    const totalSpent = item.totalSpent || 0;
+
     return (
       <View style={styles.card}>
-        <View style={styles.cardHeader}>
-          <Text style={styles.customerName}>{item.name}</Text>
-          {item.loyalty && (
-            <View style={styles.badge}>
-              <Text style={styles.badgeText}>{item.loyalty.toUpperCase()}</Text>
-            </View>
-          )}
+        <View style={styles.cardLeft}>
+          <Text style={styles.customerName}>
+            Customer: <Text style={styles.nameValue}>{item.name}</Text>
+          </Text>
+          <Text style={styles.infoText}>
+            Phone: <Text style={styles.infoValue}>{item.phone}</Text>
+          </Text>
+          <Text style={styles.infoText}>
+            Total money:{' '}
+            <Text style={styles.priceValue}>{formatPrice(totalSpent)}</Text>
+          </Text>
         </View>
 
-        <View style={styles.infoRow}>
-          <Icon source="phone" size={18} color="#666" />
-          <Text style={styles.infoText}>{item.phone}</Text>
+        <View style={styles.cardRight}>
+          <Icon source="crown" size={24} color="#ef5350" />
+          <Text style={styles.loyaltyText}>{loyaltyText}</Text>
         </View>
-
-        {item.totalSpent !== undefined && item.totalSpent > 0 && (
-          <View style={styles.infoRow}>
-            <Icon source="currency-usd" size={18} color="#666" />
-            <Text style={styles.infoText}>
-              Đã chi tiêu: {item.totalSpent.toLocaleString('vi-VN')} ₫
-            </Text>
-          </View>
-        )}
       </View>
     );
   };
@@ -142,43 +144,52 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     padding: 16,
     marginBottom: 12,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
     elevation: 2,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.1,
     shadowRadius: 2,
+    borderWidth: 1,
+    borderColor: '#eee',
   },
-  cardHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 8,
+  cardLeft: {
+    flex: 1,
+    paddingRight: 10,
   },
   customerName: {
-    fontSize: 16,
+    fontSize: 15,
+    color: '#666',
+    marginBottom: 4,
+  },
+  nameValue: {
     fontWeight: 'bold',
     color: '#333',
   },
-  badge: {
-    backgroundColor: '#ffebee',
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 12,
+  infoText: {
+    fontSize: 14,
+    color: '#666',
+    marginTop: 2,
   },
-  badgeText: {
+  infoValue: {
+    color: '#333',
+  },
+  priceValue: {
     color: '#ef5350',
-    fontSize: 11,
     fontWeight: 'bold',
   },
-  infoRow: {
-    flexDirection: 'row',
+  cardRight: {
     alignItems: 'center',
-    marginTop: 4,
+    justifyContent: 'center',
+    minWidth: 60,
   },
-  infoText: {
-    marginLeft: 8,
-    fontSize: 14,
-    color: '#555',
+  loyaltyText: {
+    color: '#ef5350',
+    fontSize: 12,
+    fontWeight: '600',
+    marginTop: 2,
   },
   emptyContainer: {
     alignItems: 'center',
@@ -192,9 +203,10 @@ const styles = StyleSheet.create({
   fab: {
     position: 'absolute',
     margin: 16,
-    right: 0,
+    right: 10,
     bottom: 10,
     backgroundColor: '#ef5350',
     borderRadius: 28,
   },
 });
+

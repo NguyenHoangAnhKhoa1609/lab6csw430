@@ -1,4 +1,4 @@
-package com.lab5csw430
+package com.lab6csw430
 
 import android.app.Application
 import com.facebook.react.PackageList

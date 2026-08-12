@@ -41,7 +41,15 @@ export const AddCustomerScreen: React.FC = () => {
       ]);
     } catch (error: any) {
       console.error('Failed to add customer:', error);
-      Alert.alert('Lỗi', error.response?.data?.message || 'Không thể thêm khách hàng. Vui lòng thử lại.');
+      let errorMsg = 'Không thể thêm khách hàng. Vui lòng thử lại.';
+      if (error.response) {
+        if (typeof error.response.data === 'string' && error.response.data.includes('Bad Request')) {
+          errorMsg = 'Số điện thoại này đã tồn tại trên hệ thống hoặc không hợp lệ.';
+        } else if (error.response.data?.message) {
+          errorMsg = error.response.data.message;
+        }
+      }
+      Alert.alert('Lỗi', errorMsg);
     } finally {
       setLoading(false);
     }
@@ -60,7 +68,7 @@ export const AddCustomerScreen: React.FC = () => {
         <Text style={styles.label}>Customer name *</Text>
         <TextInput
           style={styles.input}
-          placeholder="Input a customer name"
+          placeholder="Input your customer's name"
           placeholderTextColor="#aaa"
           value={name}
           onChangeText={setName}

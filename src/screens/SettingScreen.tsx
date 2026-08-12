@@ -52,8 +52,7 @@ export const SettingScreen: React.FC = () => {
         </View>
 
         <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
-          <Icon source="logout" size={22} color="#fff" />
-          <Text style={styles.logoutText}>LOG OUT</Text>
+          <Text style={styles.logoutText}>Logout</Text>
         </TouchableOpacity>
       </View>
     </SafeAreaView>
